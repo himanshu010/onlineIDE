@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" class="dark"{{#if quiet}} data-quiet{{/if}}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
@@ -12,17 +12,21 @@
         var root = document.documentElement;
         try {
           if (localStorage.getItem("theme") === "theme-light") root.classList.remove("dark");
-          // The loader (client/src/components/fx/Loader.tsx) plays on the first page of a visit only,
-          // and never under reduced motion.
+          // The loader (client/src/components/fx/Loader.tsx) plays on every load (a reload included)
+          // except a page reached from another page of this site, by going back or forward, or
+          // straight back from GitHub sign-in (data-quiet), and never under reduced motion. The QA
+          // tools set sessionStorage intro=skip to load pages without it.
           var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-          if (!sessionStorage.getItem("intro") && !still) {
+          var nav = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+          var back = Boolean(nav) && nav.type === "back_forward";
+          var inSite = back || (Boolean(document.referrer) && new URL(document.referrer).origin === location.origin && !(nav && nav.type === "reload"));
+          if (!still && !inSite && !root.hasAttribute("data-quiet") && sessionStorage.getItem("intro") !== "skip") {
             root.classList.add("is-loading");
             // If the app never starts the loader, take the cover down rather than hold the page.
             setTimeout(function () {
               if (!root.classList.contains("loader-live")) root.classList.remove("is-loading");
             }, 8000);
           }
-          sessionStorage.setItem("intro", "1");
         } catch (e) {}
       })();
     </script>

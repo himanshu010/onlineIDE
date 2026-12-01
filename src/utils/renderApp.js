@@ -132,6 +132,8 @@ async function renderApp(req, res, page, props = {}, options = {}) {
     css,
     preload,
     fonts,
+    // The page right after GitHub sign-in skips the loader: the visitor never left the site by choice.
+    quiet: Boolean(flash),
     data: safeJson({ page, props, session, flash }),
   });
 }

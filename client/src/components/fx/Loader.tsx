@@ -10,7 +10,7 @@ export function loaderPending() {
   return typeof document !== "undefined" && document.documentElement.classList.contains("is-loading");
 }
 
-/** False while the first-visit loader still covers the page, so an entrance can wait for the reveal. */
+/** False while the loader still covers the page, so an entrance can wait for the reveal. */
 export function useIntroDone() {
   const [done, setDone] = useState(() => !loaderPending());
   useEffect(() => {
@@ -37,10 +37,10 @@ const FIRST_FRAME_WAIT = 4000;
 let started = false;
 
 /**
- * The first-visit loader: a flight down a blue tunnel while the name flickers in, then the far end
+ * The loader: a flight down a blue tunnel while the name flickers in, then the far end
  * opens onto the page. Its markup is in the page shell (templates/views/app.hbs) so the dark cover
- * is there before any script; it only runs when the head script set `html.is-loading` (first page
- * of a visit, motion allowed). The tunnel draws in a worker on an OffscreenCanvas where the browser
+ * is there before any script; it only runs when the head script set `html.is-loading` (see the
+ * script for when). The tunnel draws in a worker on an OffscreenCanvas where the browser
  * has one, so the page's thread stays free.
  */
 export function Loader() {
