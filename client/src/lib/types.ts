@@ -50,6 +50,7 @@ export type SavedProgram = { id: string; name: string; language?: string; date?:
 
 export type SavedProgramsProps = { programs: SavedProgram[] };
 
-export type ErrorProps = { error?: string; errno?: string | number; rateExceeded?: boolean };
+/** `githubRetry`: a failed GitHub sign-in, and the path to return to when the visitor tries again. */
+export type ErrorProps = { error?: string; errno?: string | number; rateExceeded?: boolean; githubRetry?: string };
 
 export type PageProps = { session: Session; flash?: string };

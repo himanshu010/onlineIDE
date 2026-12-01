@@ -29,8 +29,12 @@ async function getRepo(username, repo, structure, token) {
         if (err) {
           reject(err);
         } else {
-          body = JSON.parse(body);
-          resolve(body);
+          // GitHub can answer with an HTML error page; a throw here would take the server down.
+          try {
+            resolve(JSON.parse(body));
+          } catch (parseError) {
+            reject(new Error(`GitHub sent an unreadable reply (HTTP ${resp && resp.statusCode}).`));
+          }
         }
       });
     });
@@ -57,8 +61,12 @@ async function getRepo(username, repo, structure, token) {
         if (err) {
           reject(err);
         } else {
-          body = JSON.parse(body);
-          resolve(body);
+          // GitHub can answer with an HTML error page; a throw here would take the server down.
+          try {
+            resolve(JSON.parse(body));
+          } catch (parseError) {
+            reject(new Error(`GitHub sent an unreadable reply (HTTP ${resp && resp.statusCode}).`));
+          }
         }
       });
     });

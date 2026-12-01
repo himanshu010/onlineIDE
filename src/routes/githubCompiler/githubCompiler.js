@@ -2,11 +2,12 @@ const express = require("express");
 const getRepo = require("../../utils/getRepo");
 const getCode = require("../../utils/getCode");
 const getLang = require("../../utils/getLang");
+const githubToken = require("../../utils/githubToken");
 const renderApp = require("../../utils/renderApp");
 
 const router = express.Router();
 
-router.get("/", (req, res) => renderApp(req, res, "github", { githubSignedIn: Boolean(req.cookies.auth) }));
+router.get("/", (req, res) => renderApp(req, res, "github", { githubSignedIn: Boolean(githubToken(req, res)) }));
 
 const decode = (segment) => {
   try {
@@ -38,7 +39,7 @@ function renderGithubError(req, res, message) {
 
 // /github/<user>/<repo>/<path…>: a folder lists its contents, a file opens in the IDE.
 async function browse(req, res) {
-  const token = req.cookies.auth;
+  const token = githubToken(req, res);
   const [username, repo, ...rest] = req.path.split("/").filter(Boolean);
   if (!username || !repo) return res.redirect("/github");
   // The parts go into a GitHub API URL, so they must stay a repository and a path inside it.
@@ -66,6 +67,11 @@ async function browse(req, res) {
         { username: decode(username), repo: decode(repo), path, avatar, entries, githubSignedIn: Boolean(token) },
         { title: `${decode(repo)}${path ? `/${path}` : ""} · GitHub’s Compiler` }
       );
+    }
+    // A token the visitor revoked on GitHub: forget it and load the page as a visitor who isn't signed in.
+    if (token && listing && listing.message === "Bad credentials") {
+      res.clearCookie("auth");
+      return res.redirect(req.originalUrl);
     }
     if (listing && listing.message) return renderGithubError(req, res, listing.message);
 
