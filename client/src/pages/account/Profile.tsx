@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { FolderCode, GraduationCap, Mail, PencilLine, Sparkles } from "lucide-react";
 
+import { useIntroDone } from "@/components/fx/Loader";
 import { BorderBeam } from "@/components/magicui/border-beam";
 import { Avatar } from "@/components/site/Avatar";
 import { PageShell } from "@/components/site/PageShell";
@@ -9,6 +10,7 @@ import { rise, stagger } from "@/lib/motion";
 import type { PageProps } from "@/lib/types";
 
 export default function Profile({ session }: PageProps) {
+  const intro = useIntroDone();
   if (!session) return null;
   const details = [
     { icon: Mail, label: "Email", value: session.email },
@@ -17,7 +19,7 @@ export default function Profile({ session }: PageProps) {
   ];
   return (
     <PageShell session={session}>
-      <motion.div animate="show" className="container-page max-w-3xl pt-14 md:pt-20" initial="hidden" variants={stagger(0.08)}>
+      <motion.div animate={intro ? "show" : "hidden"} className="container-page max-w-3xl pt-14 md:pt-20" initial="hidden" variants={stagger(0.08)}>
         <motion.section aria-labelledby="profile-name" className="relative overflow-hidden rounded-2xl border bg-bg-1 p-6 sm:p-8" variants={rise}>
           <div aria-hidden className="absolute inset-x-0 top-0 h-24 bg-gradient-to-r from-glow-a/25 via-glow-b/20 to-glow-c/20" />
           <div className="relative flex flex-wrap items-end justify-between gap-5 pt-8">

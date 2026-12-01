@@ -8,7 +8,23 @@
     <meta name="theme-color" content="#050506" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>
-      try { if (localStorage.getItem("theme") === "theme-light") document.documentElement.classList.remove("dark"); } catch (e) {}
+      (function () {
+        var root = document.documentElement;
+        try {
+          if (localStorage.getItem("theme") === "theme-light") root.classList.remove("dark");
+          // The loader (client/src/components/fx/Loader.tsx) plays on the first page of a visit only,
+          // and never under reduced motion.
+          var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (!sessionStorage.getItem("intro") && !still) {
+            root.classList.add("is-loading");
+            // If the app never starts the loader, take the cover down rather than hold the page.
+            setTimeout(function () {
+              if (!root.classList.contains("loader-live")) root.classList.remove("is-loading");
+            }, 8000);
+          }
+          sessionStorage.setItem("intro", "1");
+        } catch (e) {}
+      })();
     </script>
     {{#each fonts}}<link rel="preload" href="{{this}}" as="font" type="font/woff2" crossorigin />{{/each}}
     {{#each css}}<link rel="stylesheet" href="{{this}}" />{{/each}}
@@ -16,6 +32,13 @@
     <script type="module" src="{{js}}"></script>
   </head>
   <body>
+    <div aria-hidden="true" class="loader" id="loader">
+      <canvas class="loader-canvas"></canvas>
+      <div class="loader-frame">
+        <p class="loader-line loader-status"><span class="loader-ghost">LOADING ...</span>LOADING <i class="loader-dot">.</i><i class="loader-dot">.</i><i class="loader-dot">.</i></p>
+        <p class="loader-line loader-title"><span class="loader-ghost"><span class="loader-word">Online</span><span class="loader-word loader-ide">IDE</span></span><span class="loader-word">Online</span><span class="loader-word loader-ide">IDE</span></p>
+      </div>
+    </div>
     <div id="root"><div class="boot"></div></div>
     <script id="__app" type="application/json">{{{data}}}</script>
     <noscript><p style="font-family: sans-serif; padding: 2rem">OnlineIDE needs JavaScript to edit and run code.</p></noscript>

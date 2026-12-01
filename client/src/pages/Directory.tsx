@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { ChevronRight, CornerLeftUp, ExternalLink, File, FileCode2, FileJson, FileText, Folder, Image, Play, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { useIntroDone } from "@/components/fx/Loader";
 import { PageShell } from "@/components/site/PageShell";
 import { ButtonLink } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/field";
@@ -23,6 +24,7 @@ const iconFor = (entry: DirectoryEntry) => {
 const row = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: ease.out } } };
 
 export default function Directory({ avatar, entries, path, repo, session, username }: DirectoryProps & PageProps) {
+  const intro = useIntroDone();
   const [query, setQuery] = useState("");
   const segments = path.split("/").filter(Boolean);
   const base = `/github/${username}/${repo}`;
@@ -89,7 +91,7 @@ export default function Directory({ avatar, entries, path, repo, session, userna
               <input className={cn(inputClass, "h-10 pl-9 text-sm pointer-coarse:h-11 pointer-coarse:text-base")} id="filter" onChange={(event) => setQuery(event.target.value)} placeholder="Filter files" type="search" value={query} />
             </div>
           </div>
-          <motion.ul animate="show" initial="hidden" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.025 } } }}>
+          <motion.ul animate={intro ? "show" : "hidden"} initial="hidden" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.025 } } }}>
             {parent && !query ? (
               <motion.li variants={row}>
                 <a className="flex h-12 items-center gap-3 border-b px-4 text-sm text-fg-muted transition-colors hover:bg-bg-2 hover:text-fg" href={parent}>

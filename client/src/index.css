@@ -210,6 +210,173 @@
   mix-blend-mode: normal;
 }
 
+/* The first-visit loader (components/fx/Loader.tsx; markup in templates/views/app.hbs). Lengths are
+   on a 1440-wide stage (360 on phones) that the script scales to fit. */
+@keyframes loader-flicker {
+  0% { opacity: 0; }
+  16% { opacity: 0.45; }
+  24% { opacity: 0.2; }
+  40% { opacity: 0.78; filter: brightness(1.1); }
+  50% { opacity: 0.55; filter: brightness(1); }
+  68% { opacity: 1; filter: brightness(1.14); }
+  100% { opacity: 1; filter: brightness(1); }
+}
+@keyframes loader-dot {
+  0%, 8% { opacity: 0; }
+  26%, 66% { opacity: 1; }
+  80%, 100% { opacity: 0; }
+}
+.loader {
+  display: none;
+}
+/* Shown from first paint while the visit's loader is pending, and kept up once it runs until it
+   marks itself off, so its fade-out outlives the page reveal (which drops html.is-loading). */
+html.is-loading .loader,
+.loader.is-live {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: block;
+  overflow: hidden;
+  background: #050506;
+  touch-action: none;
+  pointer-events: auto;
+}
+/* Scroll is held while the loader plays; is-loading is removed at the reveal (or by the head
+   script's failsafe). */
+html.is-loading {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+/* Once the canvas draws, the cover goes clear so the tunnel's exit opens onto the page itself. */
+html .loader.is-live {
+  background: transparent;
+}
+.loader > * {
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+html .loader.is-gone {
+  pointer-events: none;
+}
+.loader.is-gone > :not(.loader-frame) {
+  opacity: 0;
+}
+html .loader.is-off {
+  display: none;
+}
+.loader-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.loader-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 1440px;
+  height: 720px;
+  overflow: visible;
+  transform-origin: 0 0;
+}
+.loader.is-phone .loader-frame {
+  width: 360px;
+}
+.loader-line {
+  --g: 1;
+  position: absolute;
+  bottom: 32px;
+  left: 33px;
+  margin: 0;
+  font: 400 139.729px/1.1 var(--font-mono);
+  letter-spacing: -0.04em;
+  color: #fff;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  text-shadow: 0 0 calc(4px + var(--g) * 22px) rgb(255 255 255 / calc(0.18 + var(--g) * 0.55));
+  animation: loader-flicker 1.5s cubic-bezier(0.4, 0.1, 0.3, 1) 0.3s both paused;
+}
+.loader.is-live .loader-line {
+  animation-play-state: running;
+}
+.loader-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: inherit;
+  opacity: calc(0.15 + var(--g) * 0.85);
+  filter: blur(13.705px);
+  pointer-events: none;
+}
+.loader-ide {
+  font-weight: 600;
+}
+.loader-status {
+  top: 27px;
+  bottom: auto;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 18.4px;
+  letter-spacing: 0.1em;
+  animation-duration: 1.35s;
+  animation-delay: 0.6s;
+}
+.loader-status .loader-ghost {
+  filter: blur(3.05px);
+}
+.loader-dot {
+  font-style: normal;
+  animation: loader-dot 1.3s infinite;
+}
+.loader-dot:nth-of-type(2) {
+  animation-delay: 0.18s;
+}
+.loader-dot:nth-of-type(3) {
+  animation-delay: 0.36s;
+}
+.loader.is-phone .loader-title {
+  top: 19px;
+  bottom: auto;
+  left: 18px;
+  font-size: 61px;
+  line-height: 0.92;
+}
+.loader.is-phone .loader-title .loader-word {
+  display: block;
+}
+.loader.is-phone .loader-title .loader-ghost {
+  filter: blur(5.9px);
+}
+.loader.is-phone .loader-status {
+  top: 151px;
+  left: 26px;
+  font-size: 19px;
+  line-height: 17.5px;
+}
+.loader.is-phone .loader-status .loader-ghost {
+  filter: blur(2.9px);
+}
+
+/* The torus on the GitHub's Compiler page (components/fx/Torus.tsx). */
+@keyframes torus-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.982); filter: blur(9px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.torus-canvas {
+  opacity: 0;
+}
+.torus-canvas.is-in {
+  animation: torus-in 0.62s cubic-bezier(0.16, 0.84, 0.3, 1) 0.1s both;
+}
+@media (scripting: none) {
+  .torus-canvas {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -218,5 +385,8 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .loader {
+    display: none !important;
   }
 }

@@ -2,6 +2,8 @@ import { motion } from "framer-motion";
 import { ArrowRight, Check, FileCode2, FolderOpen, Link2, Play, Terminal } from "lucide-react";
 import { useRef, useState, type ClipboardEvent, type SubmitEvent } from "react";
 
+import { useIntroDone } from "@/components/fx/Loader";
+import { Torus } from "@/components/fx/Torus";
 import { AnimatedBeam } from "@/components/magicui/animated-beam";
 import { AnimatedShinyText } from "@/components/magicui/animated-shiny-text";
 import { BorderBeam } from "@/components/magicui/border-beam";
@@ -88,9 +90,10 @@ const steps = [
 const languageNames = ["C++ 17", "C++ 14", "C", "Python 3", "Python 2", "Java", "PHP", "Ruby"];
 
 export default function Github({ githubSignedIn, session }: GithubProps & PageProps) {
+  const intro = useIntroDone();
   return (
     <PageShell active="/github" session={session}>
-      <motion.div animate="show" className="container-page pt-16 md:pt-24" initial="hidden" variants={stagger(0.08)}>
+      <motion.div animate={intro ? "show" : "hidden"} className="container-page pt-16 md:pt-24" initial="hidden" variants={stagger(0.08)}>
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div>
             <motion.p className="inline-flex items-center gap-2 rounded-full border border-line bg-bg-1/60 px-3.5 py-1 text-sm backdrop-blur" variants={rise}>
@@ -139,18 +142,23 @@ export default function Github({ githubSignedIn, session }: GithubProps & PagePr
           </motion.div>
         </div>
 
-        <motion.ol className="mt-20 grid gap-4 md:grid-cols-3" variants={stagger(0.08)}>
-          {steps.map((step, index) => (
-            <motion.li className="rounded-2xl border bg-bg-1 p-6" key={step.title} variants={rise}>
-              <div className="flex items-center justify-between">
-                <step.icon aria-hidden className="size-5 text-focus" />
+        <div className="mt-20 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="flex justify-center lg:col-span-5">
+            <Torus className="h-auto w-[min(78vw,22rem)] lg:w-full" />
+          </div>
+          <motion.ol className="grid gap-4 lg:col-span-7" variants={stagger(0.08)}>
+            {steps.map((step, index) => (
+              <motion.li className="flex gap-5 rounded-2xl border bg-bg-1 p-6" key={step.title} variants={rise}>
+                <step.icon aria-hidden className="mt-0.5 size-5 shrink-0 text-focus" />
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-semibold">{step.title}</h3>
+                  <p className="mt-1.5 text-sm text-fg-muted">{step.body}</p>
+                </div>
                 <span className="font-mono text-xs text-fg-faint">0{index + 1}</span>
-              </div>
-              <h3 className="mt-5 font-semibold">{step.title}</h3>
-              <p className="mt-1.5 text-sm text-fg-muted">{step.body}</p>
-            </motion.li>
-          ))}
-        </motion.ol>
+              </motion.li>
+            ))}
+          </motion.ol>
+        </div>
 
         <motion.div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" variants={rise}>
           <div className="min-w-0 rounded-2xl border bg-bg-1 p-6">

@@ -4,6 +4,7 @@ import { MotionConfig } from "framer-motion";
 import { lazy, StrictMode, Suspense, useEffect, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
 
+import { Loader } from "@/components/fx/Loader";
 import { ToastProvider, useToast } from "@/lib/toast";
 import type { PageProps } from "@/lib/types";
 
@@ -46,6 +47,7 @@ createRoot(document.getElementById("root")!).render(
           <Page {...boot.props} session={boot.session ?? null} />
         </Suspense>
         <Flash flash={boot.flash} />
+        <Loader />
       </ToastProvider>
     </MotionConfig>
   </StrictMode>,

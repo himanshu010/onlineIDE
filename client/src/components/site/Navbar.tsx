@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 
+import { useIntroDone } from "@/components/fx/Loader";
 import { AnimatedBackground } from "@/components/motion-primitives/animated-background";
 import { Logo } from "@/components/site/Logo";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
@@ -14,9 +15,10 @@ const links = [
 ];
 
 export function Navbar({ active, session }: { active?: string; session: Session }) {
+  const intro = useIntroDone();
   return (
     <motion.header
-      animate={{ opacity: 1, y: 0 }}
+      animate={intro ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
       className="sticky top-3 z-30 mx-auto w-[min(76rem,calc(100%-1.5rem))]"
       initial={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.5, ease: ease.out }}

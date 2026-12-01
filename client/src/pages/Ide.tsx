@@ -5,6 +5,7 @@ import { Group, Panel, Separator } from "react-resizable-panels";
 
 import { CodePreview } from "@/components/ide/CodePreview";
 import { editorThemes, type EditorThemeId } from "@/components/ide/editorThemeList";
+import { useIntroDone } from "@/components/fx/Loader";
 import { Logo } from "@/components/site/Logo";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { UserMenu } from "@/components/site/UserMenu";
@@ -44,6 +45,7 @@ const coarsePointer = () => window.matchMedia("(pointer: coarse)").matches;
 type Tab = "code" | "input" | "output";
 
 export default function Ide({ code, cpuTime, github, isError, isJava, language, memory, program, runnable, session, stdin, stdout }: IdeProps & PageProps) {
+  const intro = useIntroDone();
   const toast = useToast();
   // Code that came with the page (a GitHub file, a saved program, a form post) is not a scratch draft.
   const fromPage = code !== undefined && code !== null && code !== "";
@@ -205,7 +207,7 @@ export default function Ide({ code, cpuTime, github, isError, isJava, language, 
         Skip to editor
       </a>
       <motion.header
-        animate={{ opacity: 1, y: 0 }}
+        animate={intro ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }}
         className="relative z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-bg-1/80 px-2 backdrop-blur-xl sm:gap-3 sm:px-3"
         initial={{ opacity: 0, y: -8 }}
         transition={{ duration: 0.4, ease: ease.out }}

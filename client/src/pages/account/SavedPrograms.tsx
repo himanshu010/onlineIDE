@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Check, FileCode2, Link2, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { useIntroDone } from "@/components/fx/Loader";
 import { PageShell } from "@/components/site/PageShell";
 import { ButtonLink } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/field";
@@ -31,6 +32,7 @@ function CopyLink({ program }: { program: SavedProgram }) {
 }
 
 export default function SavedPrograms({ programs, session }: SavedProgramsProps & PageProps) {
+  const intro = useIntroDone();
   const [query, setQuery] = useState("");
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -65,7 +67,7 @@ export default function SavedPrograms({ programs, session }: SavedProgramsProps 
               </div>
             </div>
           ) : null}
-          <motion.ul animate="show" initial="hidden" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.03 } } }}>
+          <motion.ul animate={intro ? "show" : "hidden"} initial="hidden" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.03 } } }}>
             {shown.map((program) => (
               <motion.li className="flex items-center gap-3 border-b px-4 last:border-b-0 hover:bg-bg-2" key={program.id} variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: ease.out } } }}>
                 <FileCode2 aria-hidden className="size-4 shrink-0 text-run" />
